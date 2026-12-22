@@ -1,5 +1,5 @@
 <shw-stage-studio [backdrop]="backdrop()" [podium]="podium()" />
-<shw-stage-camera [frame]="frame()" [interactive]="interactive()" />
+<shw-stage-camera #camera [frame]="frame()" [interactive]="interactive()" />
 
 <ngt-group [position.y]="podiumHeight">
   @for (entry of onStage(); track entry.staged) {
@@ -12,4 +12,5 @@
       (left)="remove(entry)"
     />
   }
+  <shw-stage-hotspots [staged]="current()" [hotspots]="shownHotspots()" [settled]="settled()" (picked)="camera.focus($event)" />
 </ngt-group>

@@ -45,8 +45,6 @@ export class ProductStageComponent {
   );
   protected podium = computed(() => this.product().stage?.podium ?? this.storeService.config()?.brand.podium ?? DEFAULT_STAGE.podium);
   protected loaded = signal(false);
-  protected points = signal<ScreenPoint[]>([]);
-  protected opened = signal<number | null>(null);
   protected hinted = signal(false);
   protected touch = signal(false);
   protected modes = STAGE_MODES;
@@ -62,34 +60,7 @@ export class ProductStageComponent {
     afterNextRender(() => {
       const view = this.document.defaultView;
       this.touch.set(view?.matchMedia('(pointer: coarse)').matches ?? false);
-      let frame = 0;
-      const follow = () => {
-        frame = view?.requestAnimationFrame(follow) ?? 0;
-        const next = this.stageService.hotspotPoints();
-        const current = this.points();
-        const moved =
-          next.length !== current.length ||
-          next.some(
-            (point, i) =>
-              Math.abs(point.x - current[i].x) > 0.5 || Math.abs(point.y - current[i].y) > 0.5 || point.visible !== current[i].visible,
-          );
-        if (moved) this.points.set(next.map((point) => ({ x: Math.round(point.x), y: Math.round(point.y), visible: point.visible })));
-        const labels: (ScreenPoint & { text: string })[] = [];
-        const shown = this.labels();
-        if (
-          labels.length !== shown.length ||
-          labels.some(
-            (label, i) =>
-              Math.abs(label.x - shown[i].x) > 0.5 || Math.abs(label.y - shown[i].y) > 0.5 || label.visible !== shown[i].visible,
-          )
-        )
-          this.labels.set(labels.map((label) => ({ ...label, x: Math.round(label.x), y: Math.round(label.y) })));
-      };
-      follow();
-      destroyRef.onDestroy(() => {
-        view?.cancelAnimationFrame(frame);
-        this.stageService.setDimensions(null);
-      });
+      destroyRef.onDestroy(() => this.stageService.setDimensions(null));
     });
   }
 
@@ -100,12 +71,6 @@ export class ProductStageComponent {
   protected measure(on: boolean): void {
     this.measuring.set(on);
     this.stageService.setDimensions(on ? (this.size() ?? null) : null);
-  }
-
-  protected toggle(index: number): void {
-    const next = this.opened() === index ? null : index;
-    this.opened.set(next);
-    if (next !== null) this.stageService.focusHotspot(next);
   }
 
   protected touched(): void {

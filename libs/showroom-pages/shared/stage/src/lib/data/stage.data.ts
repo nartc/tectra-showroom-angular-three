@@ -39,3 +39,9 @@ export const PODIUM_PROFILE = [
   new Vector2(PODIUM_RADIUS - 0.02, PODIUM_HEIGHT),
   new Vector2(0, PODIUM_HEIGHT),
 ];
+
+/** Where a hotspot stacks over the canvas, as an ngts-html z-index range: on 2, under the stage's tools on 4. */
+export const HOTSPOT_LAYER: [number, number] = [2, 0];
+
+/** Where the open hotspot stacks: on 3, so its note covers the other dots. */
+export const OPEN_HOTSPOT_LAYER: [number, number] = [3, 0];

@@ -1,0 +1,28 @@
+@for (anchor of anchors(); track $index) {
+  @let spot = hotspots()[$index];
+  <ngts-html #html [options]="{ position: anchor, occlude: occlusion }">
+    <div
+      [htmlContent]="{ zIndexRange: opened() === $index ? openLayer : layer }"
+      (occluded)="setOccluded($index, $event)"
+      (pointerdown)="$event.stopPropagation()"
+      (wheel)="$event.stopPropagation()"
+    >
+      <button
+        class="stage__spot"
+        [class.stage__spot--hidden]="!shown()[$index]"
+        [class.stage__spot--open]="opened() === $index"
+        [attr.aria-expanded]="opened() === $index"
+        [attr.aria-label]="spot.title"
+        (click)="toggle($index, html.groupRef().nativeElement)"
+      >
+        <span aria-hidden="true">+</span>
+      </button>
+      @if (opened() === $index && shown()[$index]) {
+        <div class="stage__note" role="note">
+          <strong>{{ spot.title }}</strong>
+          <span>{{ spot.text }}</span>
+        </div>
+      }
+    </div>
+  </ngts-html>
+}

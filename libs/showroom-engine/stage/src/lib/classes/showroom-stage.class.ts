@@ -25,7 +25,6 @@ import {
   CAMERA_FOV,
   FLOOR_REPEAT,
   FOCUS_SECONDS,
-  HOTSPOT_LIFT,
   IDLE_RESUME_SECONDS,
   LOOK_EASE,
   MEASURE_ZOOM,
@@ -39,6 +38,7 @@ import {
 import { frameDistance } from '../functions/frame-distance.function';
 import { buildRoom, loadSurface } from '../functions/room.function';
 import { applyLook, easeLook } from '../functions/recolor-material.function';
+import { snapHotspots } from '../functions/snap-hotspots.function';
 import { stageModel } from '../functions/stage-model.function';
 import { poseArriving, poseLeaving } from '../functions/swap-pose.function';
 import { RoomSet, StagedProduct } from '../types/stage-internal.interface';
@@ -214,13 +214,13 @@ export class ShowroomStage {
     if (this.current?.url === url) {
       this.setLook(look, true);
       this.hotspots = hotspots;
-      this.anchors = this.snapHotspots(this.current, hotspots);
+      this.anchors = snapHotspots(this.current, hotspots);
       return;
     }
     const staged = this.stage(await this.load(url));
     staged.url = url;
     this.hotspots = hotspots;
-    this.anchors = this.snapHotspots(staged, hotspots);
+    this.anchors = snapHotspots(staged, hotspots);
     this.dimensions.clear();
     this.dimensionLabels = [];
     this.measureZoom = 1;
@@ -552,43 +552,6 @@ export class ShowroomStage {
     const anchor = this.anchors[this.hotspots.indexOf(hotspot)] ?? new THREE.Vector3();
     this.holder.updateMatrixWorld(true);
     return this.holder.localToWorld(anchor.clone());
-  }
-
-  private snapHotspots(staged: StagedProduct, hotspots: HotspotSpec[]): THREE.Vector3[] {
-    const box = staged.box;
-    const center = box.getCenter(new THREE.Vector3());
-    const reach = box.getSize(new THREE.Vector3()).length();
-    const saved = {
-      position: staged.root.position.clone(),
-      rotation: staged.root.rotation.y,
-      scale: staged.root.scale.x,
-      parent: staged.root.parent,
-    };
-    staged.root.removeFromParent();
-    staged.root.position.set(0, 0, 0);
-    staged.root.rotation.y = 0;
-    staged.root.scale.setScalar(1);
-    staged.root.updateMatrixWorld(true);
-    const raycaster = new THREE.Raycaster();
-    const anchors = hotspots.map((hotspot) => {
-      const target = new THREE.Vector3(
-        THREE.MathUtils.lerp(box.min.x, box.max.x, hotspot.at[0]),
-        THREE.MathUtils.lerp(box.min.y, box.max.y, hotspot.at[1]),
-        THREE.MathUtils.lerp(box.min.z, box.max.z, hotspot.at[2]),
-      );
-      const axis = new THREE.Vector3(center.x, target.y, center.z);
-      const out = target.clone().sub(axis);
-      if (out.lengthSq() < 1e-6) out.set(0, 0, 1);
-      out.normalize();
-      raycaster.set(axis.clone().addScaledVector(out, reach), out.clone().negate());
-      const hit = raycaster.intersectObject(staged.root, true)[0];
-      return hit ? hit.point.clone().addScaledVector(out, HOTSPOT_LIFT) : target;
-    });
-    staged.root.position.copy(saved.position);
-    staged.root.rotation.y = saved.rotation;
-    staged.root.scale.setScalar(saved.scale);
-    saved.parent?.add(staged.root);
-    return anchors;
   }
 
   private resize(): void {

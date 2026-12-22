@@ -6,7 +6,7 @@ import { NgtsOrbitControls } from 'angular-three-soba/controls';
 import { Sphere, Vector3 } from 'three';
 import { MAX_FRAME_DELTA, STAGE_CONTROLS } from '../../data/stage.data';
 
-/** The orbit camera: frames the product's sphere with an eased move, turns by itself and starts turning again a few seconds after the user lets go. */
+/** The orbit camera: frames the product's sphere with an eased move, focuses on a hotspot the same way, turns by itself and starts turning again a few seconds after the user lets go. */
 @Component({
   selector: 'shw-stage-camera',
   imports: [NgtsOrbitControls],
@@ -61,6 +61,24 @@ export class StageCameraComponent {
       },
       { priority: -2 },
     );
+  }
+
+  /** Eases the camera round to look at a point from its side and a little from above, at the distance it stands now. Turning by itself waits until the user has been idle a while. */
+  focus(point: Vector3): void {
+    const controls = this.controls();
+    if (!controls) return;
+    const { target, object: camera } = controls;
+    const distance = camera.position.distanceTo(target);
+    const direction = point.clone().sub(target).setY(0);
+    if (direction.lengthSq() < 0.0001) direction.set(0, 0, 1);
+    direction.normalize();
+    const to = target
+      .clone()
+      .addScaledVector(direction, distance * 0.92)
+      .setY(target.y + distance * 0.32);
+    controls.autoRotate = false;
+    this.idle = 0;
+    this.move = { from: camera.position.clone(), to, time: 0 };
   }
 
   protected interrupt(): void {

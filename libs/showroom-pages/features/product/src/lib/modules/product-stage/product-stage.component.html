@@ -3,6 +3,7 @@
     *canvasContent
     [model]="product().model"
     [look]="look()"
+    [hotspots]="hotspots()"
     [backdrop]="backdrop()"
     [podium]="podium()"
     [interactive]="interactive()"
@@ -11,28 +12,6 @@
 </ngt-canvas>
 @if (!loaded()) {
   <div class="stage__loading"><tx-progress-spinner size="medium" ariaLabel="Loading the 3D model" /></div>
-}
-@for (point of points(); track $index) {
-  @if (hotspots()[$index]; as spot) {
-    <button
-      class="stage__spot"
-      [class.stage__spot--hidden]="!point.visible"
-      [class.stage__spot--open]="opened() === $index"
-      [style.left.px]="point.x"
-      [style.top.px]="point.y"
-      [attr.aria-expanded]="opened() === $index"
-      [attr.aria-label]="spot.title"
-      (click)="toggle($index)"
-    >
-      <span aria-hidden="true">+</span>
-    </button>
-    @if (opened() === $index && point.visible) {
-      <div class="stage__note" role="note" [style.left.px]="point.x" [style.top.px]="point.y">
-        <strong>{{ spot.title }}</strong>
-        <span>{{ spot.text }}</span>
-      </div>
-    }
-  }
 }
 @for (label of labels(); track $index) {
   @if (label.visible) {
