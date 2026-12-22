@@ -66,6 +66,10 @@ export class ProductPageComponent {
   protected product = computed(() => this.storeService.product(this.id()));
   protected currency = computed(() => this.storeService.config()?.currency ?? 'EUR');
   protected choices = signal<Record<string, string>>({});
+  protected look = computed(() => {
+    const product = this.product();
+    return product ? productLook(product, this.choices()) : {};
+  });
   protected extras = signal<string[]>([]);
   protected quantity = signal(1);
   protected price = computed(() => {

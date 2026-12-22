@@ -1,3 +1,5 @@
 export * from './lib/classes/showroom-stage.class';
 export * from './lib/data/backdrop-glsl.data';
 export * from './lib/data/stage-tuning.data';
+export * from './lib/functions/recolor-material.function';
+export * from './lib/functions/stage-model.function';

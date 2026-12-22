@@ -39,7 +39,8 @@ import {
   WALL_REPEAT,
 } from '../data/stage-tuning.data';
 import { buildRoom, loadSurface } from '../functions/room.function';
-import { lookTarget, makeRecolorable } from '../functions/recolor-material.function';
+import { lookTarget } from '../functions/recolor-material.function';
+import { stageModel } from '../functions/stage-model.function';
 import { RoomSet, StagedProduct } from '../types/stage-internal.interface';
 
 /** A photo studio for one product at a time: soft studio light from an HDRI, a podium with a soft shadow, an orbit camera that turns by itself, smooth swaps between products and live recolouring. */
@@ -554,36 +555,9 @@ export class ShowroomStage {
   }
 
   private stage(gltf: GLTF): StagedProduct {
-    const root = new THREE.Group();
-    const model = gltf.scene.clone(true);
-    const materials: StagedProduct['materials'] = [];
-    model.traverse((object) => {
-      const mesh = object as THREE.Mesh;
-      if (!mesh.isMesh) return;
-      mesh.castShadow = true;
-      mesh.receiveShadow = true;
-      const list = (Array.isArray(mesh.material) ? mesh.material : [mesh.material]).map((source) => {
-        const material = (source as THREE.MeshStandardMaterial).clone();
-        materials.push({ name: source.name, uniforms: makeRecolorable(material), goal: null });
-        return material;
-      });
-      mesh.material = Array.isArray(mesh.material) ? list : list[0];
-    });
-    const box = new THREE.Box3().setFromObject(model);
-    const size = box.getSize(new THREE.Vector3());
-    const scale = PRODUCT_SIZE / Math.max(size.x, size.y, size.z);
-    model.scale.setScalar(scale);
-    const center = box.getCenter(new THREE.Vector3());
-    model.position.set(-center.x * scale, -box.min.y * scale, -center.z * scale);
-    root.add(model);
-    root.visible = false;
-    const half = size.clone().multiplyScalar(scale / 2);
-    return {
-      url: '',
-      root,
-      materials,
-      box: new THREE.Box3(new THREE.Vector3(-half.x, 0, -half.z), new THREE.Vector3(half.x, half.y * 2, half.z)),
-    };
+    const staged = stageModel(gltf.scene);
+    staged.root.visible = false;
+    return staged;
   }
 
   private applyLook(staged: StagedProduct, look: ProductLook, instant: boolean): void {

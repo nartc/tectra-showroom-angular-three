@@ -1,7 +1,14 @@
 <ngt-canvas class="stage__host" shadows="variance" [gl]="gl" [dpr]="dpr" [camera]="camera" (pointerdown)="touched()">
-  <shw-stage-studio *canvasContent [backdrop]="backdrop()" [podium]="podium()" />
+  <shw-stage-scene
+    *canvasContent
+    [model]="product().model"
+    [look]="look()"
+    [backdrop]="backdrop()"
+    [podium]="podium()"
+    (shown)="loaded.set(true)"
+  />
 </ngt-canvas>
-@if (!stageService.loaded()) {
+@if (!loaded()) {
   <div class="stage__loading"><tx-progress-spinner size="medium" ariaLabel="Loading the 3D model" /></div>
 }
 @for (point of points(); track $index) {

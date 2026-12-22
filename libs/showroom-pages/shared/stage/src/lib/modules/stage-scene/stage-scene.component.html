@@ -1,0 +1,7 @@
+<shw-stage-studio [backdrop]="backdrop()" [podium]="podium()" />
+
+<ngt-group [position.y]="podiumHeight">
+  @if (staged(); as staged) {
+    <ngt-primitive *args="[staged.root]" />
+  }
+</ngt-group>

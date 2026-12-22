@@ -11,9 +11,9 @@ import {
   signal,
   untracked,
 } from '@angular/core';
-import { DEFAULT_STAGE, HotspotSpec, ScreenPoint, StageMode } from '@showroom-engine/core';
-import { StageService, StoreService } from '@showroom-pages/shared/store';
-import { STAGE_CAMERA, STAGE_DPR, STAGE_GL, StageStudioComponent } from '@showroom-pages/shared/stage';
+import { DEFAULT_STAGE, HotspotSpec, ProductLook, ScreenPoint, StageMode } from '@showroom-engine/core';
+import { Product, StageService, StoreService } from '@showroom-pages/shared/store';
+import { STAGE_CAMERA, STAGE_DPR, STAGE_GL, StageSceneComponent } from '@showroom-pages/shared/stage';
 import { NgtCanvas } from 'angular-three/dom';
 import { FormsModule } from '@angular/forms';
 import { TxButton } from '@tectra-ng/ui/button';
@@ -23,12 +23,14 @@ import { STAGE_MODES } from '../../data/product.data';
 
 @Component({
   selector: 'shw-product-stage',
-  imports: [FormsModule, NgtCanvas, StageStudioComponent, TxButton, TxProgressSpinner, TxSelectButton],
+  imports: [FormsModule, NgtCanvas, StageSceneComponent, TxButton, TxProgressSpinner, TxSelectButton],
   templateUrl: './product-stage.component.html',
   styleUrl: './product-stage.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ProductStageComponent {
+  readonly product = input.required<Product>();
+  readonly look = input<ProductLook>({});
   readonly hotspots = input<HotspotSpec[]>([]);
   readonly interactive = input(true);
   readonly size = input<[number, number, number] | undefined>(undefined);
@@ -38,8 +40,11 @@ export class ProductStageComponent {
   protected readonly gl = STAGE_GL;
   protected readonly dpr = STAGE_DPR;
   protected readonly camera = STAGE_CAMERA;
-  protected backdrop = computed(() => this.storeService.config()?.brand.backdrop ?? DEFAULT_STAGE.backdrop);
-  protected podium = computed(() => this.storeService.config()?.brand.podium ?? DEFAULT_STAGE.podium);
+  protected backdrop = computed(
+    () => this.product().stage?.backdrop ?? this.storeService.config()?.brand.backdrop ?? DEFAULT_STAGE.backdrop,
+  );
+  protected podium = computed(() => this.product().stage?.podium ?? this.storeService.config()?.brand.podium ?? DEFAULT_STAGE.podium);
+  protected loaded = signal(false);
   protected points = signal<ScreenPoint[]>([]);
   protected opened = signal<number | null>(null);
   protected hinted = signal(false);

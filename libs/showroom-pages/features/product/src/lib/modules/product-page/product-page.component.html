@@ -1,6 +1,12 @@
 @if (product(); as product) {
   <section class="product">
-    <shw-product-stage class="product__stage" [hotspots]="product.hotspots ?? []" [size]="product.size" />
+    <shw-product-stage
+      class="product__stage"
+      [product]="product"
+      [look]="look()"
+      [hotspots]="product.hotspots ?? []"
+      [size]="product.size"
+    />
     <div class="product__panel">
       <nav class="product__crumbs" aria-label="Breadcrumb">
         <a routerLink="/shop">Shop</a>
