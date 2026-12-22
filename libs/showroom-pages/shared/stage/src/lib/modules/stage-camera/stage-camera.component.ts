@@ -1,0 +1,72 @@
+import { ChangeDetectionStrategy, Component, computed, CUSTOM_ELEMENTS_SCHEMA, effect, input, viewChild } from '@angular/core';
+import { AUTO_ROTATE_SPEED } from '@showroom-engine/core';
+import { FOCUS_SECONDS, frameDistance, IDLE_RESUME_SECONDS } from '@showroom-engine/stage';
+import { beforeRender } from 'angular-three';
+import { NgtsOrbitControls } from 'angular-three-soba/controls';
+import { Sphere, Vector3 } from 'three';
+import { MAX_FRAME_DELTA, STAGE_CONTROLS } from '../../data/stage.data';
+
+/** The orbit camera: frames the product's sphere with an eased move, turns by itself and starts turning again a few seconds after the user lets go. */
+@Component({
+  selector: 'shw-stage-camera',
+  imports: [NgtsOrbitControls],
+  templateUrl: './stage-camera.component.html',
+  styleUrl: './stage-camera.component.scss',
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  schemas: [CUSTOM_ELEMENTS_SCHEMA],
+})
+export class StageCameraComponent {
+  readonly frame = input<Sphere | null>(null);
+  readonly interactive = input(true);
+  protected readonly options = computed(() => ({ ...STAGE_CONTROLS, enableRotate: this.interactive(), enableZoom: this.interactive() }));
+  private readonly orbit = viewChild(NgtsOrbitControls);
+  private readonly controls = computed(() => this.orbit()?.controls());
+  private move: { from: Vector3; to: Vector3; time: number } | null = null;
+  private idle = 0;
+
+  constructor() {
+    effect(() => {
+      const controls = this.controls();
+      if (controls) controls.autoRotate = true;
+    });
+
+    effect(() => {
+      const [controls, frame] = [this.controls(), this.frame()];
+      if (!controls || !frame) return;
+      const { distance, min, max } = frameDistance(frame.radius);
+      controls.target.copy(frame.center);
+      controls.minDistance = min;
+      controls.maxDistance = max;
+      const from = controls.object.position.clone();
+      const direction = from.clone().sub(frame.center).normalize();
+      this.move = { from, to: frame.center.clone().addScaledVector(direction, distance), time: 0 };
+    });
+
+    beforeRender(
+      ({ delta, camera }) => {
+        const controls = this.controls();
+        if (!controls) return;
+        const dt = Math.min(MAX_FRAME_DELTA, delta);
+        if (this.move) {
+          const t = (this.move.time = Math.min(1, this.move.time + dt / FOCUS_SECONDS));
+          const ease = t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+          camera.position.lerpVectors(this.move.from, this.move.to, ease);
+          if (t >= 1) this.move = null;
+        }
+        if (!controls.autoRotate && !this.move) {
+          this.idle += dt;
+          if (this.idle > IDLE_RESUME_SECONDS) controls.autoRotate = true;
+        }
+        controls.autoRotateSpeed = AUTO_ROTATE_SPEED * dt * 60;
+      },
+      { priority: -2 },
+    );
+  }
+
+  protected interrupt(): void {
+    this.idle = 0;
+    this.move = null;
+    const controls = this.controls();
+    if (controls) controls.autoRotate = false;
+  }
+}

@@ -1,6 +1,7 @@
 import { CAMERA_FOV } from '@showroom-engine/stage';
 import { PODIUM_HEIGHT, PODIUM_RADIUS } from '@showroom-engine/core';
 import type { NgtCameraParameters, NgtDpr, NgtGLOptions } from 'angular-three';
+import type { NgtsOrbitControlsOptions } from 'angular-three-soba/controls';
 import { provideNgtRenderer } from 'angular-three/dom';
 import { NeutralToneMapping, Vector2 } from 'three';
 
@@ -15,6 +16,19 @@ export const STAGE_DPR: NgtDpr = [1, 2];
 
 /** The stage camera before anything is framed. */
 export const STAGE_CAMERA: NgtCameraParameters = { fov: CAMERA_FOV, near: 0.05, far: 200, position: [3.4, 1.9, 4.6] };
+
+/** Orbit controls of the stage: damped turning that stays above the floor, zoom, no panning. Auto-rotate is set on the controls directly. */
+export const STAGE_CONTROLS: Partial<NgtsOrbitControlsOptions> = {
+  makeDefault: true,
+  enableDamping: true,
+  dampingFactor: 0.06,
+  enablePan: false,
+  minPolarAngle: 0.25,
+  maxPolarAngle: Math.PI / 2 - 0.04,
+};
+
+/** The longest frame, in seconds, that the stage animates by: a long pause (a background tab) does not jump. */
+export const MAX_FRAME_DELTA = 0.05;
 
 /** The podium's half profile, turned around the Y axis: a flat disc with softened edges. */
 export const PODIUM_PROFILE = [

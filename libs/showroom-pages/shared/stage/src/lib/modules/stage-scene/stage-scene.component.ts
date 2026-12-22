@@ -3,15 +3,16 @@ import { DEFAULT_STAGE, lookFor, PODIUM_HEIGHT, ProductLook } from '@showroom-en
 import { lookTarget, stageModel } from '@showroom-engine/stage';
 import { extend, NgtArgs } from 'angular-three';
 import { gltfResource } from 'angular-three-soba/loaders';
-import { Group } from 'three';
+import { Group, Sphere } from 'three';
+import { StageCameraComponent } from '../stage-camera/stage-camera.component';
 import { StageStudioComponent } from '../stage-studio/stage-studio.component';
 
 extend({ Group });
 
-/** The product on its podium in the studio: loads the model, readies it for the stage and paints it in the chosen look. */
+/** The product on its podium in the studio: loads the model, readies it for the stage, paints it in the chosen look and frames the camera on it. */
 @Component({
   selector: 'shw-stage-scene',
-  imports: [NgtArgs, StageStudioComponent],
+  imports: [NgtArgs, StageCameraComponent, StageStudioComponent],
   templateUrl: './stage-scene.component.html',
   styleUrl: './stage-scene.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -22,12 +23,20 @@ export class StageSceneComponent {
   readonly look = input<ProductLook>({});
   readonly backdrop = input<[string, string]>(DEFAULT_STAGE.backdrop);
   readonly podium = input<string>(DEFAULT_STAGE.podium);
+  readonly interactive = input(true);
   readonly shown = output();
   protected readonly podiumHeight = PODIUM_HEIGHT;
   private readonly gltf = gltfResource(this.model, { useDraco: false });
   protected readonly staged = computed(() => {
     const gltf = this.gltf.hasValue() ? this.gltf.value() : undefined;
     return gltf ? stageModel(gltf.scene) : null;
+  });
+  protected readonly frame = computed(() => {
+    const staged = this.staged();
+    if (!staged) return null;
+    const sphere = staged.box.getBoundingSphere(new Sphere());
+    sphere.center.y += PODIUM_HEIGHT;
+    return sphere;
   });
 
   constructor() {

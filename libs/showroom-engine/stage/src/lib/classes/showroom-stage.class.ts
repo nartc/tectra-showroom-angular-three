@@ -38,6 +38,7 @@ import {
   SWAP_OUT,
   WALL_REPEAT,
 } from '../data/stage-tuning.data';
+import { frameDistance } from '../functions/frame-distance.function';
 import { buildRoom, loadSurface } from '../functions/room.function';
 import { lookTarget } from '../functions/recolor-material.function';
 import { stageModel } from '../functions/stage-model.function';
@@ -581,10 +582,10 @@ export class ShowroomStage {
     sphere.center.multiplyScalar(this.holder.scale.x);
     sphere.radius *= this.holder.scale.x;
     sphere.center.y += this.holder.position.y;
-    const distance = (sphere.radius / Math.sin(THREE.MathUtils.degToRad(CAMERA_FOV / 2))) * 1.15 * this.framing.distance * this.measureZoom;
+    const { distance, min, max } = frameDistance(sphere.radius, this.framing.distance * this.measureZoom);
     this.controls.target.copy(sphere.center);
-    this.controls.minDistance = distance * 0.55;
-    this.controls.maxDistance = distance * 1.6;
+    this.controls.minDistance = min;
+    this.controls.maxDistance = max;
     const direction = this.camera.position.clone().sub(this.controls.target).normalize();
     this.focus = { from: this.camera.position.clone(), to: sphere.center.clone().addScaledVector(direction, distance), time: 0 };
   }
