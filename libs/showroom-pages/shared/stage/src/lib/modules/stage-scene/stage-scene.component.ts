@@ -1,18 +1,20 @@
-import { ChangeDetectionStrategy, Component, computed, CUSTOM_ELEMENTS_SCHEMA, effect, input, output } from '@angular/core';
-import { DEFAULT_STAGE, lookFor, PODIUM_HEIGHT, ProductLook } from '@showroom-engine/core';
-import { lookTarget, stageModel } from '@showroom-engine/stage';
-import { extend, NgtArgs } from 'angular-three';
+import { ChangeDetectionStrategy, Component, computed, CUSTOM_ELEMENTS_SCHEMA, effect, input, linkedSignal, output } from '@angular/core';
+import { DEFAULT_STAGE, PODIUM_HEIGHT, ProductLook } from '@showroom-engine/core';
+import { stageModel } from '@showroom-engine/stage';
+import { extend } from 'angular-three';
 import { gltfResource } from 'angular-three-soba/loaders';
-import { Group, Sphere } from 'three';
+import { Group, Object3D, Sphere } from 'three';
+import { OnStage } from '../../types/stage.interface';
 import { StageCameraComponent } from '../stage-camera/stage-camera.component';
+import { StageProductComponent } from '../stage-product/stage-product.component';
 import { StageStudioComponent } from '../stage-studio/stage-studio.component';
 
 extend({ Group });
 
-/** The product on its podium in the studio: loads the model, readies it for the stage, paints it in the chosen look and frames the camera on it. */
+/** The product on its podium in the studio: loads each model, swaps it in for the one on show and frames the camera on it. */
 @Component({
   selector: 'shw-stage-scene',
-  imports: [NgtArgs, StageCameraComponent, StageStudioComponent],
+  imports: [StageCameraComponent, StageProductComponent, StageStudioComponent],
   templateUrl: './stage-scene.component.html',
   styleUrl: './stage-scene.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -27,12 +29,35 @@ export class StageSceneComponent {
   readonly shown = output();
   protected readonly podiumHeight = PODIUM_HEIGHT;
   private readonly gltf = gltfResource(this.model, { useDraco: false });
-  protected readonly staged = computed(() => {
-    const gltf = this.gltf.hasValue() ? this.gltf.value() : undefined;
-    return gltf ? stageModel(gltf.scene) : null;
+
+  /** The models on the podium: the one on show last, after any still leaving. A newly loaded model takes the place of the one on show, which starts to leave. */
+  protected readonly onStage = linkedSignal<{ scene: Object3D; url: string } | undefined, OnStage[]>({
+    source: () => {
+      const gltf = this.gltf.hasValue() ? this.gltf.value() : undefined;
+      return gltf ? { scene: gltf.scene, url: this.model() } : undefined;
+    },
+    computation: (loaded, previous) => {
+      const list = previous?.value ?? [];
+      const current = list.at(-1);
+      if (!loaded || loaded.url === current?.staged.url) return list;
+      const staged = stageModel(loaded.scene);
+      staged.url = loaded.url;
+      return [...(current ? [{ ...current, leaving: true }] : []), { staged, leaving: false, replacing: !!current }];
+    },
   });
+  protected readonly current = computed(() => this.onStage().at(-1)?.staged);
+
+  /** The look on the model on show. While the next product's model loads, the model on show keeps its own. */
+  protected readonly shownLook = linkedSignal<{ look: ProductLook; loading: boolean }, ProductLook>({
+    source: () => ({ look: this.look(), loading: this.current()?.url !== this.model() }),
+    computation: ({ look, loading }, previous) => (loading && previous ? previous.value : look),
+  });
+
+  /** Whether the model on show has finished arriving. */
+  protected readonly settled = linkedSignal({ source: this.current, computation: () => false });
+
   protected readonly frame = computed(() => {
-    const staged = this.staged();
+    const staged = this.current();
     if (!staged) return null;
     const sphere = staged.box.getBoundingSphere(new Sphere());
     sphere.center.y += PODIUM_HEIGHT;
@@ -41,21 +66,11 @@ export class StageSceneComponent {
 
   constructor() {
     effect(() => {
-      if (this.staged()) this.shown.emit();
+      if (this.current()) this.shown.emit();
     });
-    effect(() => {
-      const staged = this.staged();
-      if (!staged) return;
-      const look = this.look();
-      for (const { name, uniforms } of staged.materials) {
-        const goal = lookTarget(lookFor(look, name));
-        uniforms.uRecolor.value.copy(goal.recolor);
-        uniforms.uRecolorTint.value.copy(goal.tint);
-        uniforms.uRecolorRange.value.copy(goal.range);
-        uniforms.uRecolorBelow.value.copy(goal.below);
-        uniforms.uRecolorSaturationBelow.value.copy(goal.saturationBelow);
-        uniforms.uRecolorGain.value = goal.gain;
-      }
-    });
+  }
+
+  protected remove(entry: OnStage): void {
+    this.onStage.update((list) => list.filter((other) => other.staged !== entry.staged));
   }
 }

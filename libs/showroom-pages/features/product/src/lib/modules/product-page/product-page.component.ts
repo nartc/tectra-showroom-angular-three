@@ -9,7 +9,6 @@ import {
   Product,
   productLook,
   ProductOption,
-  StageService,
   StoreService,
   unitPrice,
   WishlistService,
@@ -56,7 +55,6 @@ export class ProductPageComponent {
   readonly id = input.required<string>();
   protected storeService = inject(StoreService);
   protected cartService = inject(CartService);
-  private stageService = inject(StageService);
   private toastService = inject(TxToastService);
   private router = inject(Router);
   private route = inject(ActivatedRoute);
@@ -97,7 +95,6 @@ export class ProductPageComponent {
         this.choices.set(choices);
         this.extras.set([]);
         this.quantity.set(1);
-        void this.stageService.show(product, choices);
       });
     });
     effect(() => {
@@ -105,7 +102,6 @@ export class ProductPageComponent {
       const choices = this.choices();
       if (!product) return;
       untracked(() => {
-        this.stageService.setLook(productLook(product, choices));
         const defaults = defaultChoices(product);
         const changed = Object.fromEntries(Object.entries(choices).filter(([option, choice]) => defaults[option] !== choice));
         const query = new URLSearchParams(changed).toString();

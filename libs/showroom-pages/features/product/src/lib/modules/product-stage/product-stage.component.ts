@@ -74,7 +74,7 @@ export class ProductStageComponent {
               Math.abs(point.x - current[i].x) > 0.5 || Math.abs(point.y - current[i].y) > 0.5 || point.visible !== current[i].visible,
           );
         if (moved) this.points.set(next.map((point) => ({ x: Math.round(point.x), y: Math.round(point.y), visible: point.visible })));
-        const labels = this.measuring() ? this.stageService.dimensionPoints() : [];
+        const labels: (ScreenPoint & { text: string })[] = [];
         const shown = this.labels();
         if (
           labels.length !== shown.length ||

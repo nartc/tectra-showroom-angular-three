@@ -35,3 +35,12 @@ export function stageModel(scene: THREE.Object3D): StagedProduct {
     box: new THREE.Box3(new THREE.Vector3(-half.x, 0, -half.z), new THREE.Vector3(half.x, half.y * 2, half.z)),
   };
 }
+
+/** Frees what stageModel made for one staged product: its cloned materials. Geometry and textures belong to the loaded model and stay. */
+export function unstageModel(staged: StagedProduct): void {
+  staged.root.traverse((object) => {
+    const mesh = object as THREE.Mesh;
+    if (!mesh.isMesh) return;
+    for (const material of Array.isArray(mesh.material) ? mesh.material : [mesh.material]) material.dispose();
+  });
+}

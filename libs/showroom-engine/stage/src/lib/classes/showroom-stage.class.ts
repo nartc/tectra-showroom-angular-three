@@ -9,7 +9,6 @@ import {
   HotspotSpec,
   LookItem,
   LookShot,
-  lookFor,
   PODIUM_HEIGHT,
   PODIUM_RADIUS,
   PRODUCT_SIZE,
@@ -35,13 +34,13 @@ import {
   SHADOW_SIZE,
   SNAPSHOT_MARGIN,
   SWAP_IN_FROM,
-  SWAP_OUT,
   WALL_REPEAT,
 } from '../data/stage-tuning.data';
 import { frameDistance } from '../functions/frame-distance.function';
 import { buildRoom, loadSurface } from '../functions/room.function';
-import { lookTarget } from '../functions/recolor-material.function';
+import { applyLook, easeLook } from '../functions/recolor-material.function';
 import { stageModel } from '../functions/stage-model.function';
+import { poseArriving, poseLeaving } from '../functions/swap-pose.function';
 import { RoomSet, StagedProduct } from '../types/stage-internal.interface';
 
 /** A photo studio for one product at a time: soft studio light from an HDRI, a podium with a soft shadow, an orbit camera that turns by itself, smooth swaps between products and live recolouring. */
@@ -228,14 +227,14 @@ export class ShowroomStage {
     if (this.leaving) this.holder.remove(this.leaving.root);
     this.leaving = this.current;
     this.current = staged;
-    this.applyLook(staged, look, true);
+    applyLook(staged, look, true);
     this.holder.add(staged.root);
     this.swapTime = this.leaving ? 0 : SWAP_IN_FROM;
     this.frameCamera(staged);
   }
 
   setLook(look: ProductLook, instant = false): void {
-    if (this.current) this.applyLook(this.current, look, instant);
+    if (this.current) applyLook(this.current, look, instant);
   }
 
   async setMode(mode: StageMode, realSize = this.realSize): Promise<void> {
@@ -355,7 +354,7 @@ export class ShowroomStage {
   async snapshot(url: string, look: ProductLook = {}, size = 640): Promise<string> {
     const staged = this.stage(await this.load(url));
     staged.root.visible = true;
-    this.applyLook(staged, look, true);
+    applyLook(staged, look, true);
     const scene = new THREE.Scene();
     scene.environment = this.environment;
     scene.environmentIntensity = this.scene.environmentIntensity;
@@ -411,7 +410,7 @@ export class ShowroomStage {
     for (const item of items) {
       const staged = this.stage(await this.load(item.url));
       staged.root.visible = true;
-      this.applyLook(staged, item.look, true);
+      applyLook(staged, item.look, true);
       staged.root.scale.setScalar((item.meters * UNITS_PER_METER) / PRODUCT_SIZE);
       staged.root.position.set(item.at[0] * UNITS_PER_METER, 0, item.at[1] * UNITS_PER_METER);
       staged.root.rotation.y = THREE.MathUtils.degToRad(item.turn);
@@ -470,38 +469,13 @@ export class ShowroomStage {
   private tick(dt: number): void {
     if (this.swapTime < 1) {
       this.swapTime = Math.min(1, this.swapTime + dt / SWAP_SECONDS);
-      if (this.leaving) {
-        const t = Math.min(1, this.swapTime / SWAP_OUT);
-        const ease = t * t * (2.7 * t - 1.7);
-        this.leaving.root.scale.setScalar(Math.max(0.001, 1 - ease));
-        this.leaving.root.position.y = -t * t * 0.25;
-        this.leaving.root.rotation.y += dt * 4 * t;
-        if (t >= 1) {
-          this.holder.remove(this.leaving.root);
-          this.leaving = null;
-        }
+      if (this.leaving && poseLeaving(this.leaving.root, this.swapTime, dt)) {
+        this.holder.remove(this.leaving.root);
+        this.leaving = null;
       }
-      if (this.current) {
-        const t = Math.max(0, (this.swapTime - SWAP_IN_FROM) / (1 - SWAP_IN_FROM));
-        const ease = 1 + 2.2 * Math.pow(t - 1, 3) + 1.2 * Math.pow(t - 1, 2);
-        this.current.root.visible = t > 0;
-        this.current.root.scale.setScalar(Math.max(0.001, ease));
-        this.current.root.position.y = (1 - Math.min(1, t * 1.4)) * -0.2;
-        this.current.root.rotation.y = (1 - Math.min(1, ease)) * -1.1;
-      }
+      if (this.current) poseArriving(this.current.root, this.swapTime);
     }
-    if (this.current) {
-      const k = 1 - Math.exp(-LOOK_EASE * dt);
-      for (const { uniforms, goal } of this.current.materials) {
-        if (!goal) continue;
-        uniforms.uRecolor.value.lerp(goal.recolor, k);
-        uniforms.uRecolorTint.value.lerp(goal.tint, k);
-        uniforms.uRecolorRange.value.lerp(goal.range, k);
-        uniforms.uRecolorBelow.value.lerp(goal.below, k);
-        uniforms.uRecolorSaturationBelow.value.lerp(goal.saturationBelow, k);
-        uniforms.uRecolorGain.value += (goal.gain - uniforms.uRecolorGain.value) * k;
-      }
-    }
+    if (this.current) easeLook(this.current, 1 - Math.exp(-LOOK_EASE * dt));
     if (this.focus) {
       this.focus.time = Math.min(1, this.focus.time + dt / FOCUS_SECONDS);
       const t = this.focus.time;
@@ -559,22 +533,6 @@ export class ShowroomStage {
     const staged = stageModel(gltf.scene);
     staged.root.visible = false;
     return staged;
-  }
-
-  private applyLook(staged: StagedProduct, look: ProductLook, instant: boolean): void {
-    for (const material of staged.materials) {
-      const goal = lookTarget(lookFor(look, material.name));
-      const uniforms = material.uniforms;
-      material.goal = goal;
-      if (instant) {
-        uniforms.uRecolor.value.copy(goal.recolor);
-        uniforms.uRecolorTint.value.copy(goal.tint);
-        uniforms.uRecolorRange.value.copy(goal.range);
-        uniforms.uRecolorBelow.value.copy(goal.below);
-        uniforms.uRecolorSaturationBelow.value.copy(goal.saturationBelow);
-        uniforms.uRecolorGain.value = goal.gain;
-      }
-    }
   }
 
   private frameCamera(staged: StagedProduct): void {

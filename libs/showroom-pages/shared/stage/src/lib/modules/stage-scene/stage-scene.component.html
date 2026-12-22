@@ -2,7 +2,14 @@
 <shw-stage-camera [frame]="frame()" [interactive]="interactive()" />
 
 <ngt-group [position.y]="podiumHeight">
-  @if (staged(); as staged) {
-    <ngt-primitive *args="[staged.root]" />
+  @for (entry of onStage(); track entry.staged) {
+    <shw-stage-product
+      [staged]="entry.staged"
+      [look]="shownLook()"
+      [leaving]="entry.leaving"
+      [replacing]="entry.replacing"
+      (settled)="settled.set(true)"
+      (left)="remove(entry)"
+    />
   }
 </ngt-group>
