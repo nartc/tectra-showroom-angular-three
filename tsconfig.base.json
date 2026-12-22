@@ -50,6 +50,9 @@
       "@showroom-pages/shared/app-core": [
         "./libs/showroom-pages/shared/app-core/src/index.ts"
       ],
+      "@showroom-pages/shared/stage": [
+        "./libs/showroom-pages/shared/stage/src/index.ts"
+      ],
       "@showroom-pages/shared/store": [
         "./libs/showroom-pages/shared/store/src/index.ts"
       ],
