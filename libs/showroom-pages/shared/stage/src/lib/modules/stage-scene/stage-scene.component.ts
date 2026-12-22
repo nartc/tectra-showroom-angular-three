@@ -1,9 +1,19 @@
 import { ChangeDetectionStrategy, Component, computed, CUSTOM_ELEMENTS_SCHEMA, effect, input, linkedSignal, output } from '@angular/core';
-import { DEFAULT_STAGE, HotspotSpec, PODIUM_HEIGHT, PRODUCT_SIZE, ProductLook, StageMode, UNITS_PER_METER } from '@showroom-engine/core';
+import {
+  DEFAULT_STAGE,
+  HotspotSpec,
+  PODIUM_HEIGHT,
+  PRODUCT_SIZE,
+  ProductLook,
+  StageFraming,
+  StageMode,
+  UNITS_PER_METER,
+} from '@showroom-engine/core';
 import { MEASURE_ZOOM, stageModel } from '@showroom-engine/stage';
 import { extend } from 'angular-three';
 import { gltfResource } from 'angular-three-soba/loaders';
 import { Group, Object3D, Sphere } from 'three';
+import { CENTRED_FRAMING } from '../../data/stage.data';
 import { roomAssets } from '../../functions/room-assets.function';
 import { OnStage } from '../../types/stage.interface';
 import { StageCameraComponent } from '../stage-camera/stage-camera.component';
@@ -38,6 +48,10 @@ export class StageSceneComponent {
   readonly backdrop = input<[string, string]>(DEFAULT_STAGE.backdrop);
   readonly podium = input<string>(DEFAULT_STAGE.podium);
   readonly interactive = input(true);
+  /** Whether the wheel and a pinch zoom; by default, when interactive. */
+  readonly zoomable = input<boolean | undefined>(undefined);
+  /** Where the product sits in the canvas and how far the camera stands. */
+  readonly framing = input<StageFraming>(CENTRED_FRAMING);
   readonly mode = input<StageMode>('studio');
   /** The product's largest real side in metres, for its size in the room. */
   readonly meters = input(1);

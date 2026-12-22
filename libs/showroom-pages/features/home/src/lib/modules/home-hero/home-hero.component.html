@@ -1,5 +1,22 @@
-<div class="hero__stage" #host></div>
-@if (!stageService.loaded()) {
+<div class="hero__stage">
+  @if (product(); as product) {
+    <ngt-canvas shadows="variance" [gl]="gl" [dpr]="dpr" [camera]="camera">
+      <shw-stage-scene
+        *canvasContent
+        [model]="product.model"
+        [look]="look()"
+        [backdrop]="backdrop()"
+        [podium]="podium()"
+        [zoomable]="false"
+        [framing]="framing()"
+        [mode]="stageService.mode()"
+        [meters]="meters()"
+        (shown)="loaded.set(true)"
+      />
+    </ngt-canvas>
+  }
+</div>
+@if (!loaded()) {
   <div class="hero__loading"><tx-progress-spinner size="large" ariaLabel="Loading the 3D model" /></div>
 }
 @if (hero(); as hero) {

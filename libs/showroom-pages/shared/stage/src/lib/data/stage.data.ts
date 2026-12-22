@@ -1,5 +1,5 @@
 import { CAMERA_FOV } from '@showroom-engine/stage';
-import { PODIUM_HEIGHT, PODIUM_RADIUS } from '@showroom-engine/core';
+import { PODIUM_HEIGHT, PODIUM_RADIUS, StageFraming } from '@showroom-engine/core';
 import type { NgtCameraParameters, NgtDpr, NgtGLOptions } from 'angular-three';
 import type { NgtsOrbitControlsOptions } from 'angular-three-soba/controls';
 import { provideNgtRenderer } from 'angular-three/dom';
@@ -16,6 +16,9 @@ export const STAGE_DPR: NgtDpr = [1, 2];
 
 /** The stage camera before anything is framed. */
 export const STAGE_CAMERA: NgtCameraParameters = { fov: CAMERA_FOV, near: 0.05, far: 200, position: [3.4, 1.9, 4.6] };
+
+/** The product in the middle of the canvas, the camera snug on it. */
+export const CENTRED_FRAMING: StageFraming = { x: 0, y: 0, distance: 1 };
 
 /** Orbit controls of the stage: damped turning that stays above the floor, zoom, no panning. Auto-rotate is set on the controls directly. */
 export const STAGE_CONTROLS: Partial<NgtsOrbitControlsOptions> = {

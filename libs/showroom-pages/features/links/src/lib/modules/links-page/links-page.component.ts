@@ -1,49 +1,43 @@
 import { DOCUMENT } from '@angular/common';
-import {
-  afterNextRender,
-  ChangeDetectionStrategy,
-  Component,
-  computed,
-  DestroyRef,
-  effect,
-  ElementRef,
-  inject,
-  untracked,
-  viewChild,
-} from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { defaultChoices, LinkItem, Product, StageService, StoreService } from '@showroom-pages/shared/store';
+import { DEFAULT_STAGE } from '@showroom-engine/core';
+import { STAGE_CAMERA, STAGE_DPR, STAGE_GL, StageSceneComponent } from '@showroom-pages/shared/stage';
+import { defaultChoices, LinkItem, Product, productLook, realMeters, StageService, StoreService } from '@showroom-pages/shared/store';
 import { ProductCardComponent } from '@showroom-pages/shared/ui';
 import { TxIcon } from '@tectra-ng/icons';
+import { NgtCanvas } from 'angular-three/dom';
 
 @Component({
   selector: 'shw-links-page',
-  imports: [RouterLink, ProductCardComponent, TxIcon],
+  imports: [NgtCanvas, RouterLink, ProductCardComponent, StageSceneComponent, TxIcon],
   templateUrl: './links-page.component.html',
   styleUrl: './links-page.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class LinksPageComponent {
   protected storeService = inject(StoreService);
-  private stageService = inject(StageService);
+  protected stageService = inject(StageService);
   private document = inject(DOCUMENT);
-  private host = viewChild.required<ElementRef<HTMLElement>>('host');
+  protected readonly gl = STAGE_GL;
+  protected readonly dpr = STAGE_DPR;
+  protected readonly camera = STAGE_CAMERA;
   protected links = computed(() => this.storeService.config()?.links);
   protected brand = computed(() => this.storeService.config()?.brand);
   protected featured = computed<Product[]>(() => (this.links()?.featured ?? []).flatMap((id) => this.storeService.product(id) ?? []));
-
-  constructor() {
-    const destroyRef = inject(DestroyRef);
-    afterNextRender(() => {
-      const host = this.host().nativeElement;
-      void this.stageService.attach(host, true, false);
-      destroyRef.onDestroy(() => this.stageService.detach(host));
-    });
-    effect(() => {
-      const product = this.featured()[0];
-      if (product) untracked(() => void this.stageService.show(product, defaultChoices(product), []));
-    });
-  }
+  protected product = computed<Product | undefined>(() => this.featured()[0]);
+  protected backdrop = computed(
+    () => this.product()?.stage?.backdrop ?? this.storeService.config()?.brand.backdrop ?? DEFAULT_STAGE.backdrop,
+  );
+  protected podium = computed(() => this.product()?.stage?.podium ?? this.storeService.config()?.brand.podium ?? DEFAULT_STAGE.podium);
+  protected meters = computed(() => {
+    const product = this.product();
+    return product ? realMeters(product) : 1;
+  });
+  protected look = computed(() => {
+    const product = this.product();
+    return product ? productLook(product, defaultChoices(product)) : {};
+  });
 
   protected internal(link: LinkItem): boolean {
     return link.url.startsWith('/');

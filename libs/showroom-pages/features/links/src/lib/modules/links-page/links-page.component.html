@@ -1,6 +1,21 @@
 @if (links(); as links) {
   <main class="links">
-    <div class="links__stage" #host></div>
+    <div class="links__stage">
+      @if (product(); as product) {
+        <ngt-canvas shadows="variance" [gl]="gl" [dpr]="dpr" [camera]="camera">
+          <shw-stage-scene
+            *canvasContent
+            [model]="product.model"
+            [look]="look()"
+            [backdrop]="backdrop()"
+            [podium]="podium()"
+            [zoomable]="false"
+            [mode]="stageService.mode()"
+            [meters]="meters()"
+          />
+        </ngt-canvas>
+      }
+    </div>
     <span class="links__avatar" aria-hidden="true">{{ brand()?.monogram }}</span>
     <h1 class="links__name">{{ links.name }}</h1>
     <p class="links__bio">{{ links.bio }}</p>

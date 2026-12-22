@@ -3,7 +3,14 @@
 } @else {
   <shw-stage-studio [backdrop]="backdrop()" [podium]="podium()" />
 }
-<shw-stage-camera #camera [frame]="frame()" [zoom]="zoom()" [interactive]="interactive()" />
+<shw-stage-camera
+  #camera
+  [frame]="frame()"
+  [zoom]="zoom()"
+  [framing]="framing()"
+  [interactive]="interactive()"
+  [zoomable]="zoomable()"
+/>
 
 <ngt-group [position.y]="holder().y" [scale]="holder().scale">
   @for (entry of onStage(); track entry.staged) {
