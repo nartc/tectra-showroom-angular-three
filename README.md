@@ -1,22 +1,43 @@
 <p align="center"><img src="docs/screens/home.jpg" alt="Showroom: a leather lounge chair on a studio podium next to the headline “Sit with it.”" /></p>
 
-<h1 align="center">Showroom</h1>
+<h1 align="center">Showroom, on Angular Three</h1>
 
-<p align="center"><strong>A 3D storefront from one JSON file.</strong><br />Turn every product, recolour it live, look closely at the details, add it to the cart.</p>
+<p align="center"><strong>Tectra Showroom with its 3D stage rewritten in <a href="https://angularthree.org">Angular Three</a> v5.</strong><br />A step-by-step conversion of <a href="https://github.com/kulakovskyi/tectra-showroom">kulakovskyi/tectra-showroom</a>, written up on <a href="https://nartc.me/blog/convert-threejs-to-angular-three-v5">nartc.me</a>.</p>
 
 <p align="center">
-  <a href="https://showroom.tectra-ng.com"><strong>Live demo</strong></a> ·
-  <a href="#make-it-your-store">Make it your store</a> ·
-  <a href="#storejson">store.json</a> ·
+  <a href="https://github.com/kulakovskyi/tectra-showroom"><strong>Original project</strong></a> ·
+  <a href="https://nartc.me/blog/convert-threejs-to-angular-three-v5">The post</a> ·
+  <a href="#the-steps">The steps</a> ·
   <a href="ARCHITECTURE.md">Architecture</a>
 </p>
 
 <p align="center">
   <img alt="Angular 22" src="https://img.shields.io/badge/Angular-22-dd0031" />
   <img alt="three.js" src="https://img.shields.io/badge/three.js-r187-111" />
+  <img alt="Angular Three 5" src="https://img.shields.io/badge/Angular_Three-5-111" />
   <img alt="tectra" src="https://img.shields.io/badge/UI-tectra-b45309" />
   <img alt="License MIT" src="https://img.shields.io/badge/license-MIT-2b7a3d" />
 </p>
+
+## The steps
+
+Showroom was built by [@kulakovskyi](https://github.com/kulakovskyi) with a hand-written three.js stage. This repository keeps that history and adds one commit per step of the conversion, each tagged, so you can check out any step and run it:
+
+| Tag       | Step                                                             |
+| --------- | ---------------------------------------------------------------- |
+| `step-01` | add Angular Three and provide its renderer on the 3D routes      |
+| `step-02` | render the product page's empty studio with Angular Three        |
+| `step-03` | load the product model with `gltfResource`                       |
+| `step-04` | frame the product with orbit controls                            |
+| `step-05` | swap and recolour products in their own components               |
+| `step-06` | hotspots with `ngts-html` and a camera focus                     |
+| `step-07` | room mode and Size labels                                        |
+| `step-08` | the hero and links page render their own canvas                  |
+| `step-09` | `SnapshotStudio` for catalog pictures, a slim `StageService`     |
+| `step-10` | ambient occlusion and neutral tone mapping in an effect composer |
+| `step-11` | repository clean-up: no deploy, no Dependabot, this README       |
+
+The rest of this README is the original's, updated where the conversion changed what it says.
 
 Showroom is a storefront template for shops with a handful of beautiful things — furniture, ceramics, lamps, sneakers, anything you have a 3D model of. One file describes the brand, the products, their options and the pages; the site renders every product live in a photo studio, so buyers see the exact colour they pick before they order.
 
@@ -35,7 +56,7 @@ It is also a showcase of [tectra](https://tectra-ng.com): the configurator, cart
 - **A home page from blocks.** A hero with the product in 3D and a colour picker right in it, then any of: collection, features, shop the look, story, testimonials, FAQ, newsletter.
 - **Furnish a room.** A real-size room you set up yourself: add pieces from the shop (or straight from a product page), drag and turn them, put vases and plants on the tables, light it for any hour and walk through it — the total adds up, and one button puts the whole room in the cart.
 - **A link-in-bio page.** Your links, a turning product and your favourites, for the profile link on social networks.
-- **Fast.** 113 kB (gzip) to first paint; three.js and the models load after the page is up. Each model is 0.2–0.9 MB.
+- **Fast.** The first page loads about the same small bundle as before; three.js and Angular Three come with the routes that draw a 3D scene. Each model is 0.1–0.9 MB.
 
 <table>
   <tr>
@@ -71,7 +92,7 @@ It is also a showcase of [tectra](https://tectra-ng.com): the configurator, cart
    ```
 2. **Put your models** (`.glb`) in `apps/showroom/public/models/`. Keep them light: `npx gltf-transform optimize in.glb out.glb --compress meshopt --texture-compress webp --texture-size 1024`. Free CC0 models: [Poly Haven](https://polyhaven.com/models) — `npm run models -- <folder>` fetches and optimizes the demo ones.
 3. **Edit `apps/showroom/public/content/store.json`**: brand, colours, products, options, pages, checkout. No code changes needed.
-4. **Deploy** anywhere that serves static files. CI here deploys to Cloudflare Workers (free plan) on push to `main` once the repository has `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` secrets; change the domain in `wrangler.jsonc`.
+4. **Deploy** anywhere that serves static files. `wrangler.jsonc` is ready for Cloudflare Workers: add your domain to it and run `npx wrangler deploy`. CI here only checks.
 
 ## store.json
 

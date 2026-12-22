@@ -52,7 +52,7 @@ libs/
 
 ## Checks
 
-`npm run check` runs `scripts/check-structure.mjs`, ESLint (boundaries, Angular, Prettier) and the production build. CI runs the same on every push and pull request, and deploys `main`.
+`npm run check` runs `scripts/check-structure.mjs`, ESLint (boundaries, Angular, Prettier) and the production build. CI runs the same on every push and pull request.
 
 ## The room
 

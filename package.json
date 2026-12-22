@@ -83,9 +83,9 @@
     "typescript-eslint": "^8.76.0",
     "wrangler": "^4.176.0"
   },
-  "homepage": "https://showroom.tectra-ng.com",
+  "homepage": "https://github.com/nartc/tectra-showroom-angular-three#readme",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/kulakovskyi/tectra-showroom.git"
+    "url": "git+https://github.com/nartc/tectra-showroom-angular-three.git"
   }
 }

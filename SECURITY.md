@@ -4,7 +4,7 @@ Showroom is a static site: there is no backend, no payment and no accounts. The 
 
 ## Reporting
 
-Use [GitHub private vulnerability reporting](https://github.com/kulakovskyi/tectra-showroom/security/advisories/new). Please do not open a public issue for a security problem.
+Use [GitHub private vulnerability reporting](https://github.com/nartc/tectra-showroom-angular-three/security/advisories/new). Please do not open a public issue for a security problem.
 
 You can expect a first reply within a week. Fixes go out from `main`.
 

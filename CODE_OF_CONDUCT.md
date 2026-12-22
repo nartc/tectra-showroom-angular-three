@@ -4,4 +4,4 @@ This project follows the [Contributor Covenant, version 2.1](https://www.contrib
 
 In short: be kind, assume good intent, welcome newcomers and keep feedback about the work, not the person. Harassment, insults and discrimination of any kind are not tolerated in issues, pull requests, discussions or any other project space.
 
-To report a problem, open a [private security advisory](https://github.com/kulakovskyi/tectra-showroom/security/advisories/new) or contact the maintainers through the [tectra repository](https://github.com/kulakovskyi/tectra-ng). Reports are handled confidentially, and maintainers may remove content or block people who break these rules.
+To report a problem, open a [private security advisory](https://github.com/nartc/tectra-showroom-angular-three/security/advisories/new). Reports are handled confidentially, and maintainers may remove content or block people who break these rules.

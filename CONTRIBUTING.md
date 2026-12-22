@@ -5,8 +5,8 @@ Thanks for wanting to make Showroom better — new blocks, better recolouring, a
 ## Run it
 
 ```bash
-git clone https://github.com/kulakovskyi/tectra-showroom.git
-cd tectra-showroom
+git clone https://github.com/nartc/tectra-showroom-angular-three.git
+cd tectra-showroom-angular-three
 npm install
 npm start
 ```
