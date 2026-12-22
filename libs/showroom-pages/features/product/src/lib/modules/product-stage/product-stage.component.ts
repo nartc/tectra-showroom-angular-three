@@ -1,18 +1,7 @@
 import { DOCUMENT } from '@angular/common';
-import {
-  afterNextRender,
-  ChangeDetectionStrategy,
-  Component,
-  computed,
-  DestroyRef,
-  effect,
-  inject,
-  input,
-  signal,
-  untracked,
-} from '@angular/core';
-import { DEFAULT_STAGE, HotspotSpec, ProductLook, ScreenPoint, StageMode } from '@showroom-engine/core';
-import { Product, StageService, StoreService } from '@showroom-pages/shared/store';
+import { afterNextRender, ChangeDetectionStrategy, Component, computed, inject, input, linkedSignal, signal } from '@angular/core';
+import { DEFAULT_STAGE, HotspotSpec, ProductLook, StageMode } from '@showroom-engine/core';
+import { Product, realMeters, StageService, StoreService } from '@showroom-pages/shared/store';
 import { STAGE_CAMERA, STAGE_DPR, STAGE_GL, StageSceneComponent } from '@showroom-pages/shared/stage';
 import { NgtCanvas } from 'angular-three/dom';
 import { FormsModule } from '@angular/forms';
@@ -44,33 +33,22 @@ export class ProductStageComponent {
     () => this.product().stage?.backdrop ?? this.storeService.config()?.brand.backdrop ?? DEFAULT_STAGE.backdrop,
   );
   protected podium = computed(() => this.product().stage?.podium ?? this.storeService.config()?.brand.podium ?? DEFAULT_STAGE.podium);
+  protected meters = computed(() => realMeters(this.product()));
   protected loaded = signal(false);
   protected hinted = signal(false);
   protected touch = signal(false);
   protected modes = STAGE_MODES;
-  protected measuring = signal(false);
-  protected labels = signal<(ScreenPoint & { text: string })[]>([]);
+  protected measuring = linkedSignal({ source: this.size, computation: () => false });
 
   constructor() {
-    effect(() => {
-      this.size();
-      untracked(() => this.measure(false));
-    });
-    const destroyRef = inject(DestroyRef);
     afterNextRender(() => {
       const view = this.document.defaultView;
       this.touch.set(view?.matchMedia('(pointer: coarse)').matches ?? false);
-      destroyRef.onDestroy(() => this.stageService.setDimensions(null));
     });
   }
 
   protected setMode(mode: unknown): void {
-    if (mode === 'studio' || mode === 'room') void this.stageService.setMode(mode as StageMode).then(() => this.measure(this.measuring()));
-  }
-
-  protected measure(on: boolean): void {
-    this.measuring.set(on);
-    this.stageService.setDimensions(on ? (this.size() ?? null) : null);
+    if (mode === 'studio' || mode === 'room') void this.stageService.setMode(mode as StageMode);
   }
 
   protected touched(): void {

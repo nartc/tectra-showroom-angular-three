@@ -7,16 +7,14 @@
     [backdrop]="backdrop()"
     [podium]="podium()"
     [interactive]="interactive()"
+    [mode]="stageService.mode()"
+    [meters]="meters()"
+    [size]="measuring() ? size() : undefined"
     (shown)="loaded.set(true)"
   />
 </ngt-canvas>
 @if (!loaded()) {
   <div class="stage__loading"><tx-progress-spinner size="medium" ariaLabel="Loading the 3D model" /></div>
-}
-@for (label of labels(); track $index) {
-  @if (label.visible) {
-    <span class="stage__size" [style.left.px]="label.x" [style.top.px]="label.y">{{ label.text }}</span>
-  }
 }
 <div class="stage__tools">
   <tx-select-button
@@ -36,7 +34,7 @@
       severity="secondary"
       icon="ruler"
       [attr.aria-pressed]="measuring()"
-      (click)="measure(!measuring())"
+      (click)="measuring.set(!measuring())"
     >
       Size
     </button>

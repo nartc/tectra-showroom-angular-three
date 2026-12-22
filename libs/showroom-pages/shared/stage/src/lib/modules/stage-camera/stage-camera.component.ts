@@ -17,6 +17,8 @@ import { MAX_FRAME_DELTA, STAGE_CONTROLS } from '../../data/stage.data';
 })
 export class StageCameraComponent {
   readonly frame = input<Sphere | null>(null);
+  /** How much further than snug the camera stands from the frame. */
+  readonly zoom = input(1);
   readonly interactive = input(true);
   protected readonly options = computed(() => ({ ...STAGE_CONTROLS, enableRotate: this.interactive(), enableZoom: this.interactive() }));
   private readonly orbit = viewChild(NgtsOrbitControls);
@@ -31,9 +33,9 @@ export class StageCameraComponent {
     });
 
     effect(() => {
-      const [controls, frame] = [this.controls(), this.frame()];
+      const [controls, frame, zoom] = [this.controls(), this.frame(), this.zoom()];
       if (!controls || !frame) return;
-      const { distance, min, max } = frameDistance(frame.radius);
+      const { distance, min, max } = frameDistance(frame.radius, zoom);
       controls.target.copy(frame.center);
       controls.minDistance = min;
       controls.maxDistance = max;

@@ -1,7 +1,11 @@
-<shw-stage-studio [backdrop]="backdrop()" [podium]="podium()" />
-<shw-stage-camera #camera [frame]="frame()" [interactive]="interactive()" />
+@if (room(); as room) {
+  <shw-stage-room [assets]="room" />
+} @else {
+  <shw-stage-studio [backdrop]="backdrop()" [podium]="podium()" />
+}
+<shw-stage-camera #camera [frame]="frame()" [zoom]="zoom()" [interactive]="interactive()" />
 
-<ngt-group [position.y]="podiumHeight">
+<ngt-group [position.y]="holder().y" [scale]="holder().scale">
   @for (entry of onStage(); track entry.staged) {
     <shw-stage-product
       [staged]="entry.staged"
@@ -13,4 +17,5 @@
     />
   }
   <shw-stage-hotspots [staged]="current()" [hotspots]="shownHotspots()" [settled]="settled()" (picked)="camera.focus($event)" />
+  <shw-stage-size [staged]="current()" [size]="size()" [settled]="settled()" />
 </ngt-group>

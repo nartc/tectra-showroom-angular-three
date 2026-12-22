@@ -35,8 +35,9 @@ import {
   SWAP_IN_FROM,
   WALL_REPEAT,
 } from '../data/stage-tuning.data';
+import { dimensionLines } from '../functions/dimension-lines.function';
 import { frameDistance } from '../functions/frame-distance.function';
-import { buildRoom, loadSurface } from '../functions/room.function';
+import { buildRoom, loadSurface, placeDecor } from '../functions/room.function';
 import { applyLook, easeLook } from '../functions/recolor-material.function';
 import { snapHotspots } from '../functions/snap-hotspots.function';
 import { stageModel } from '../functions/stage-model.function';
@@ -269,36 +270,9 @@ export class ShowroomStage {
     }
     this.measureZoom = zoom;
     if (!size || !this.current) return;
-    const box = this.current.box;
-    const gap = Math.max(box.max.x - box.min.x, box.max.z - box.min.z) * 0.08;
-    const material = new THREE.LineBasicMaterial({ color: '#1f1b16', transparent: true, opacity: 0.75, depthTest: false });
-    const tick = gap * 0.35;
-    const segment = (from: THREE.Vector3, to: THREE.Vector3, across: THREE.Vector3) => {
-      const points = [
-        from,
-        to,
-        from.clone().addScaledVector(across, tick),
-        from.clone().addScaledVector(across, -tick),
-        to.clone().addScaledVector(across, tick),
-        to.clone().addScaledVector(across, -tick),
-      ];
-      const geometry = new THREE.BufferGeometry().setFromPoints([points[0], points[1], points[2], points[3], points[4], points[5]]);
-      geometry.setIndex([0, 1, 2, 3, 4, 5]);
-      const lines = new THREE.LineSegments(geometry, material);
-      lines.renderOrder = 10;
-      this.dimensions.add(lines);
-    };
-    const y = 0.01;
-    const front = box.max.z + gap;
-    const right = box.max.x + gap;
-    segment(new THREE.Vector3(box.min.x, y, front), new THREE.Vector3(box.max.x, y, front), new THREE.Vector3(0, 0, 1));
-    segment(new THREE.Vector3(right, y, box.min.z), new THREE.Vector3(right, y, box.max.z), new THREE.Vector3(1, 0, 0));
-    segment(new THREE.Vector3(right, 0, front), new THREE.Vector3(right, box.max.y, front), new THREE.Vector3(1, 0, 0));
-    this.dimensionLabels = [
-      { at: new THREE.Vector3((box.min.x + box.max.x) / 2, y, front), text: `W ${size[0]} cm` },
-      { at: new THREE.Vector3(right, y, (box.min.z + box.max.z) / 2), text: `D ${size[1]} cm` },
-      { at: new THREE.Vector3(right, box.max.y / 2, front), text: `H ${size[2]} cm` },
-    ];
+    const { lines, labels } = dimensionLines(this.current.box, size);
+    this.dimensions.add(lines);
+    this.dimensionLabels = labels;
   }
 
   dimensionPoints(): (ScreenPoint & { text: string })[] {
@@ -502,19 +476,7 @@ export class ShowroomStage {
     pmrem.dispose();
     map.dispose();
     const group = buildRoom(floor, wall, UNITS_PER_METER);
-    for (const decor of ROOM_DECOR) {
-      const model = (await this.load(decor.url)).scene.clone(true);
-      model.traverse((object) => {
-        const mesh = object as THREE.Mesh;
-        if (!mesh.isMesh) return;
-        mesh.castShadow = true;
-        mesh.receiveShadow = true;
-      });
-      model.scale.setScalar(decor.scale * UNITS_PER_METER);
-      model.position.set(decor.at[0] * UNITS_PER_METER, decor.at[1] * UNITS_PER_METER, decor.at[2] * UNITS_PER_METER);
-      model.rotation.y = THREE.MathUtils.degToRad(decor.turn);
-      group.add(model);
-    }
+    for (const decor of ROOM_DECOR) group.add(placeDecor((await this.load(decor.url)).scene, decor));
     group.visible = false;
     this.scene.add(group);
     return { group, environment };

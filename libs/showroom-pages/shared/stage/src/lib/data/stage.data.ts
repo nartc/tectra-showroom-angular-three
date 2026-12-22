@@ -45,3 +45,6 @@ export const HOTSPOT_LAYER: [number, number] = [2, 0];
 
 /** Where the open hotspot stacks: on 3, so its note covers the other dots. */
 export const OPEN_HOTSPOT_LAYER: [number, number] = [3, 0];
+
+/** Where a size label stacks over the canvas: on 2 with the hotspots, under the stage's tools on 4. */
+export const SIZE_LAYER: [number, number] = [2, 0];

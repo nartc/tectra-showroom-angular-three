@@ -1,0 +1,12 @@
+@if (dimensions(); as dimensions) {
+  <ngt-primitive *args="[dimensions.lines]" />
+  @for (label of dimensions.labels; track $index) {
+    <ngts-html [options]="{ position: label.at }">
+      <div [htmlContent]="{ zIndexRange: layer, pointerEvents: 'none' }">
+        @if (settled()) {
+          <span class="stage__size">{{ label.text }}</span>
+        }
+      </div>
+    </ngts-html>
+  }
+}

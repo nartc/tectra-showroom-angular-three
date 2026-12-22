@@ -1,0 +1,24 @@
+:host {
+  display: contents;
+}
+
+.stage__size {
+  position: absolute;
+  z-index: 2;
+  padding: 4px 9px;
+  border-radius: 999px;
+  background: var(--shw-ink);
+  color: var(--shw-paper);
+  font: 600 12px/1 var(--shw-body);
+  white-space: nowrap;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+  animation: note-in 0.35s var(--shw-ease) both;
+}
+
+@keyframes note-in {
+  from {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+}

@@ -1,0 +1,26 @@
+<ngt-color *args="[background]" attach="background" />
+
+<ngt-primitive *args="[walls()]" />
+@for (model of furniture(); track $index) {
+  <ngt-primitive *args="[model]" />
+}
+
+<ngt-directional-light
+  castShadow
+  color="#ffffff"
+  [intensity]="0.85"
+  [position]="[5, 9, 4]"
+  [shadow.mapSize.x]="shadowSize"
+  [shadow.mapSize.y]="shadowSize"
+  [shadow.radius]="9"
+  [shadow.blurSamples]="16"
+  [shadow.bias]="-0.0004"
+  [shadow.camera.left]="-8"
+  [shadow.camera.right]="8"
+  [shadow.camera.top]="8"
+  [shadow.camera.bottom]="-8"
+  [shadow.camera.near]="1"
+  [shadow.camera.far]="30"
+/>
+
+<ngts-environment [options]="{ map: assets().environment }" />

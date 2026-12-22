@@ -1,5 +1,6 @@
 import * as THREE from 'three';
-import { ROOM_DEPTH, ROOM_HEIGHT, ROOM_WIDTH, SKIRTING_HEIGHT } from '../data/stage-tuning.data';
+import { UNITS_PER_METER } from '@showroom-engine/core';
+import { ROOM_DECOR, ROOM_DEPTH, ROOM_HEIGHT, ROOM_WIDTH, SKIRTING_HEIGHT } from '../data/stage-tuning.data';
 import { RoomSurface } from '../types/stage-internal.interface';
 
 export async function loadSurface(prefix: string, renderer: THREE.WebGLRenderer, repeat: [number, number]): Promise<RoomSurface> {
@@ -68,4 +69,29 @@ export function buildRoom(floor: RoomSurface, wall: RoomSurface, unitsPerMeter: 
   fill.position.set(0, height, 0);
   room.add(fill);
   return room;
+}
+
+/** Frees what buildRoom made: its geometries and materials. The surface textures it was given stay. */
+export function disposeRoom(room: THREE.Group): void {
+  room.traverse((object) => {
+    const mesh = object as THREE.Mesh;
+    if (!mesh.isMesh) return;
+    mesh.geometry.dispose();
+    for (const material of [mesh.material].flat()) material.dispose();
+  });
+}
+
+/** A copy of a decor model for the room, casting and receiving shadows, at its place, size and turn (metres and degrees). */
+export function placeDecor(scene: THREE.Object3D, decor: (typeof ROOM_DECOR)[number]): THREE.Object3D {
+  const model = scene.clone(true);
+  model.traverse((object) => {
+    const mesh = object as THREE.Mesh;
+    if (!mesh.isMesh) return;
+    mesh.castShadow = true;
+    mesh.receiveShadow = true;
+  });
+  model.scale.setScalar(decor.scale * UNITS_PER_METER);
+  model.position.set(decor.at[0] * UNITS_PER_METER, decor.at[1] * UNITS_PER_METER, decor.at[2] * UNITS_PER_METER);
+  model.rotation.y = THREE.MathUtils.degToRad(decor.turn);
+  return model;
 }
