@@ -1,0 +1,42 @@
+<ngt-mesh [renderOrder]="-1">
+  <ngt-sphere-geometry *args="[60, 48, 24]" />
+  <ngt-shader-material
+    [vertexShader]="vertexShader"
+    [fragmentShader]="fragmentShader"
+    [uniforms]="uniforms"
+    [uniforms.uTop.value]="backdrop()[0]"
+    [uniforms.uBottom.value]="backdrop()[1]"
+    [side]="BackSide"
+    [depthWrite]="false"
+  />
+</ngt-mesh>
+
+<ngt-mesh receiveShadow [rotation]="[-Math.PI / 2, 0, 0]">
+  <ngt-circle-geometry *args="[30, 64]" />
+  <ngt-shadow-material [opacity]="0.16" />
+</ngt-mesh>
+
+<ngt-mesh receiveShadow castShadow>
+  <ngt-lathe-geometry *args="[profile, 96]" />
+  <ngt-mesh-physical-material [color]="podium()" [roughness]="0.62" [clearcoat]="0.25" [clearcoatRoughness]="0.5" />
+</ngt-mesh>
+
+<ngt-directional-light
+  castShadow
+  color="#ffffff"
+  [intensity]="1.6"
+  [position]="[2.6, 6, 3.4]"
+  [shadow.mapSize.x]="shadowSize"
+  [shadow.mapSize.y]="shadowSize"
+  [shadow.radius]="9"
+  [shadow.blurSamples]="16"
+  [shadow.bias]="-0.0004"
+  [shadow.camera.left]="-3"
+  [shadow.camera.right]="3"
+  [shadow.camera.top]="3"
+  [shadow.camera.bottom]="-3"
+  [shadow.camera.near]="1"
+  [shadow.camera.far]="14"
+/>
+
+<ngts-environment [options]="{ files: environment, environmentIntensity: 0.9 }" />

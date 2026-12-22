@@ -3,17 +3,18 @@ import {
   afterNextRender,
   ChangeDetectionStrategy,
   Component,
+  computed,
   DestroyRef,
   effect,
-  ElementRef,
   inject,
   input,
   signal,
   untracked,
-  viewChild,
 } from '@angular/core';
-import { HotspotSpec, ScreenPoint, StageMode } from '@showroom-engine/core';
-import { StageService } from '@showroom-pages/shared/store';
+import { DEFAULT_STAGE, HotspotSpec, ScreenPoint, StageMode } from '@showroom-engine/core';
+import { StageService, StoreService } from '@showroom-pages/shared/store';
+import { STAGE_CAMERA, STAGE_DPR, STAGE_GL, StageStudioComponent } from '@showroom-pages/shared/stage';
+import { NgtCanvas } from 'angular-three/dom';
 import { FormsModule } from '@angular/forms';
 import { TxButton } from '@tectra-ng/ui/button';
 import { TxProgressSpinner } from '@tectra-ng/ui/progress-spinner';
@@ -22,7 +23,7 @@ import { STAGE_MODES } from '../../data/product.data';
 
 @Component({
   selector: 'shw-product-stage',
-  imports: [FormsModule, TxButton, TxProgressSpinner, TxSelectButton],
+  imports: [FormsModule, NgtCanvas, StageStudioComponent, TxButton, TxProgressSpinner, TxSelectButton],
   templateUrl: './product-stage.component.html',
   styleUrl: './product-stage.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -32,8 +33,13 @@ export class ProductStageComponent {
   readonly interactive = input(true);
   readonly size = input<[number, number, number] | undefined>(undefined);
   protected stageService = inject(StageService);
+  private storeService = inject(StoreService);
   private document = inject(DOCUMENT);
-  private host = viewChild.required<ElementRef<HTMLElement>>('host');
+  protected readonly gl = STAGE_GL;
+  protected readonly dpr = STAGE_DPR;
+  protected readonly camera = STAGE_CAMERA;
+  protected backdrop = computed(() => this.storeService.config()?.brand.backdrop ?? DEFAULT_STAGE.backdrop);
+  protected podium = computed(() => this.storeService.config()?.brand.podium ?? DEFAULT_STAGE.podium);
   protected points = signal<ScreenPoint[]>([]);
   protected opened = signal<number | null>(null);
   protected hinted = signal(false);
@@ -50,9 +56,7 @@ export class ProductStageComponent {
     const destroyRef = inject(DestroyRef);
     afterNextRender(() => {
       const view = this.document.defaultView;
-      const host = this.host().nativeElement;
       this.touch.set(view?.matchMedia('(pointer: coarse)').matches ?? false);
-      void this.stageService.attach(host, this.interactive());
       let frame = 0;
       const follow = () => {
         frame = view?.requestAnimationFrame(follow) ?? 0;
@@ -80,7 +84,6 @@ export class ProductStageComponent {
       destroyRef.onDestroy(() => {
         view?.cancelAnimationFrame(frame);
         this.stageService.setDimensions(null);
-        this.stageService.detach(host);
       });
     });
   }

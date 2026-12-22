@@ -1,4 +1,6 @@
-<div class="stage__host" #host (pointerdown)="touched()"></div>
+<ngt-canvas class="stage__host" shadows="variance" [gl]="gl" [dpr]="dpr" [camera]="camera" (pointerdown)="touched()">
+  <shw-stage-studio *canvasContent [backdrop]="backdrop()" [podium]="podium()" />
+</ngt-canvas>
 @if (!stageService.loaded()) {
   <div class="stage__loading"><tx-progress-spinner size="medium" ariaLabel="Loading the 3D model" /></div>
 }
