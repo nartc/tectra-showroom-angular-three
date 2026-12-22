@@ -1,7 +1,7 @@
 import { DOCUMENT } from '@angular/common';
 import { afterNextRender, ChangeDetectionStrategy, Component, computed, inject, input, linkedSignal, signal } from '@angular/core';
-import { DEFAULT_STAGE, HotspotSpec, ProductLook, StageMode } from '@showroom-engine/core';
-import { Product, realMeters, StageService, StoreService } from '@showroom-pages/shared/store';
+import { HotspotSpec, ProductLook, StageMode } from '@showroom-engine/core';
+import { Product, productStage, StageService, StoreService } from '@showroom-pages/shared/store';
 import { STAGE_CAMERA, STAGE_DPR, STAGE_GL, StageSceneComponent } from '@showroom-pages/shared/stage';
 import { NgtCanvas } from 'angular-three/dom';
 import { FormsModule } from '@angular/forms';
@@ -29,11 +29,7 @@ export class ProductStageComponent {
   protected readonly gl = STAGE_GL;
   protected readonly dpr = STAGE_DPR;
   protected readonly camera = STAGE_CAMERA;
-  protected backdrop = computed(
-    () => this.product().stage?.backdrop ?? this.storeService.config()?.brand.backdrop ?? DEFAULT_STAGE.backdrop,
-  );
-  protected podium = computed(() => this.product().stage?.podium ?? this.storeService.config()?.brand.podium ?? DEFAULT_STAGE.podium);
-  protected meters = computed(() => realMeters(this.product()));
+  protected stage = computed(() => productStage(this.product(), this.storeService.config()?.brand));
   protected loaded = signal(false);
   protected hinted = signal(false);
   protected touch = signal(false);
@@ -48,7 +44,7 @@ export class ProductStageComponent {
   }
 
   protected setMode(mode: unknown): void {
-    if (mode === 'studio' || mode === 'room') void this.stageService.setMode(mode as StageMode);
+    if (mode === 'studio' || mode === 'room') this.stageService.setMode(mode as StageMode);
   }
 
   protected touched(): void {

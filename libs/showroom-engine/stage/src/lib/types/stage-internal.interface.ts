@@ -45,3 +45,13 @@ export interface RoomSet {
   group: THREE.Group;
   environment: THREE.Texture;
 }
+
+/** The key light of an off-screen picture: colour, strength, position, the half width of the square its shadow covers, how far the shadow reaches and how soft it is. */
+export interface SnapshotLight {
+  color: string;
+  intensity: number;
+  position: [number, number, number];
+  reach: number;
+  far: number;
+  radius: number;
+}

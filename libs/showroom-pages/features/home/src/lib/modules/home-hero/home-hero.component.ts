@@ -2,9 +2,8 @@ import { DOCUMENT } from '@angular/common';
 import { afterNextRender, ChangeDetectionStrategy, Component, computed, DestroyRef, inject, linkedSignal, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
-import { DEFAULT_STAGE } from '@showroom-engine/core';
 import { STAGE_CAMERA, STAGE_DPR, STAGE_GL, StageSceneComponent } from '@showroom-pages/shared/stage';
-import { defaultChoices, productLook, realMeters, StageService, StoreService } from '@showroom-pages/shared/store';
+import { defaultChoices, productLook, productStage, StageService, StoreService } from '@showroom-pages/shared/store';
 import { TxButton } from '@tectra-ng/ui/button';
 import { TxColorSwatches } from '@tectra-ng/ui/color-swatches';
 import { TxProgressSpinner } from '@tectra-ng/ui/progress-spinner';
@@ -30,14 +29,7 @@ export class HomeHeroComponent {
     const id = this.hero()?.product;
     return id ? this.storeService.product(id) : undefined;
   });
-  protected backdrop = computed(
-    () => this.product()?.stage?.backdrop ?? this.storeService.config()?.brand.backdrop ?? DEFAULT_STAGE.backdrop,
-  );
-  protected podium = computed(() => this.product()?.stage?.podium ?? this.storeService.config()?.brand.podium ?? DEFAULT_STAGE.podium);
-  protected meters = computed(() => {
-    const product = this.product();
-    return product ? realMeters(product) : 1;
-  });
+  protected stage = computed(() => productStage(this.product(), this.storeService.config()?.brand));
   protected swatch = computed(() => this.product()?.options?.find((option) => option.type === 'swatch'));
   protected swatchOptions = computed(() =>
     (this.swatch()?.choices ?? []).map((choice) => ({ value: choice.id, color: choice.color ?? '#ccc', label: choice.label })),

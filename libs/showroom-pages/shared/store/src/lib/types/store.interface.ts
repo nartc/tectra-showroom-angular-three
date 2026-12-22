@@ -155,3 +155,10 @@ export interface LookPlacement {
   turn: number;
   choices?: Record<string, string>;
 }
+
+/** How a product's 3D stage is dressed: the backdrop gradient (top, bottom), the podium colour and the product's real size (largest side, metres). */
+export interface StageSettings {
+  backdrop: [string, string];
+  podium: string;
+  meters: number;
+}

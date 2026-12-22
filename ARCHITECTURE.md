@@ -7,12 +7,13 @@ apps/showroom                                   type:app      main.ts reads cont
 libs/
   showroom-engine/                              three.js, no Angular
     core    @showroom-engine/core               type:util     types (looks, hotspots, framing), the recolour GLSL, look merging
-    stage   @showroom-engine/stage              type:util     ShowroomStage: HDRI studio light, podium, soft shadow, orbit camera, product swaps, live recolouring, hotspots, snapshots
+    stage   @showroom-engine/stage              type:util     the stage's three.js parts (model staging, recolouring, swap poses, hotspot snapping, size lines, the room), SnapshotStudio for the catalog pictures
     scene   @showroom-engine/scene              type:util     SceneHost (renderer, loop, resize, models, HDRI light), rooms with windows, the sun by the hour
     planner @showroom-engine/planner            type:util     PlannerScene: editable room, drag and turn pieces, light by the hour, walk mode
   showroom-pages/
     shared/app-core   @showroom-pages/shared/app-core   type:shared   provideShowroomCore(): router, tectra theme from the brand, icons, store, tab titles
-    shared/store      @showroom-pages/shared/store      type:shared   StoreService (store.json), CartService (localStorage), StageService (the one 3D stage, lazy), pricing and order text
+    shared/stage      @showroom-pages/shared/stage      type:shared   the 3D stage in Angular Three: shw-stage-scene with its studio, room, product, camera, hotspots and size
+    shared/store      @showroom-pages/shared/store      type:shared   StoreService (store.json), CartService (localStorage), StageService (stage mode, catalog pictures), pricing and order text
     shared/ui         @showroom-pages/shared/ui         type:shared   site header with the cart badge, footer, product card
     features/home     @showroom-pages/home              type:feature  hero with the live product and colour picker, blocks from store.json
     features/shop     @showroom-pages/shop              type:feature  catalog with categories and sorting
@@ -26,9 +27,15 @@ libs/
 ## Data flow
 
 1. `main.ts` fetches `content/store.json` and passes it to `provideShowroomCore`, which builds the tectra preset from `brand.primary` and `brand.surface`.
-2. `StoreService` holds the config; `CartService` keeps lines in `localStorage`; `StageService` creates one `ShowroomStage` on first use (three.js is a lazy chunk).
-3. Pages attach the stage's canvas to their own host element (`attach`/`detach`): the home hero, the product page and the link page share the same renderer, environment and model cache. Product cards and cart lines ask the stage for snapshots, rendered off-screen in the picked colours.
+2. `StoreService` holds the config; `CartService` keeps lines in `localStorage`; `StageService` keeps the stage mode (studio or room) across pages and paints the catalog pictures.
+3. The home hero, the product page and the link page each render their own `<ngt-canvas>` with `shw-stage-scene`; their routes provide `STAGE_PROVIDERS`, Angular Three's renderer. Product cards, cart lines, the planner and the home look blocks ask `StageService` for pictures, rendered off-screen in the picked colours.
 4. A choice's `look` becomes recolour uniforms that ease towards their targets every frame, so colour changes fade instead of jumping.
+
+## The stage
+
+`shw-stage-scene` loads the model, keeps what is on the podium (the model on show and one leaving) and hands the settled model to its parts. Each part owns one thing: `shw-stage-studio` the gradient sky, shadow floor, podium, key light and studio HDRI; `shw-stage-room` the room at real size, whose assets load the first time room mode is on and stay for the scene's life; `shw-stage-product` one model growing in, shrinking away and easing its colours; `shw-stage-camera` the orbit controls, framing and hotspot focus; `shw-stage-hotspots` and `shw-stage-size` the dots and size labels over the canvas. The room's walls and floor are still built by a plain function, `buildRoom`.
+
+`SnapshotStudio` stays an imperative class on purpose. It renders to a target and reads the pixels back for pages that have no canvas (the shop, the cart, the planner), so there is no live scene to describe in a template. `StageService` gets it from `createSnapshotStudio()`, which loads the class with a dynamic `import()` on the first picture, so neither the shop nor the 3D routes carry it before that.
 
 ## Dependency rules
 

@@ -21,13 +21,6 @@ export interface HotspotSpec {
   text: string;
 }
 
-/** Where a point of the scene lands on the canvas, in CSS pixels. */
-export interface ScreenPoint {
-  x: number;
-  y: number;
-  visible: boolean;
-}
-
 /** Where the product stands: a photo studio with a podium, or a real room (the HDRI projected on the floor) at real size. */
 export type StageMode = 'studio' | 'room';
 
@@ -39,14 +32,6 @@ export interface StageOptions {
   wall: string;
   backdrop: [string, string];
   podium: string;
-  autoRotate: boolean;
-  interactive: boolean;
-}
-
-/** Callbacks the stage sends to the page. */
-export interface StageEvents {
-  loading(progress: number): void;
-  shown(): void;
 }
 
 /** Where the product sits in the frame: a horizontal and vertical shift in fractions of the canvas, and how far the camera stands (1 = snug). */

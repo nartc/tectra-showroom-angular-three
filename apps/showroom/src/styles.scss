@@ -41,13 +41,6 @@ h3 {
   color: var(--shw-ink);
 }
 
-.shw-stage-canvas {
-  display: block;
-  width: 100%;
-  height: 100%;
-  outline: none;
-}
-
 ::view-transition-old(root),
 ::view-transition-new(root) {
   animation-duration: 0.35s;

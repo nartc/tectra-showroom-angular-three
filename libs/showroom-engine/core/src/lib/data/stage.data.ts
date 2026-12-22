@@ -7,8 +7,6 @@ export const DEFAULT_STAGE: StageOptions = {
   wall: 'textures/wall',
   backdrop: ['#f3eee7', '#d9d0c4'],
   podium: '#ece5dc',
-  autoRotate: true,
-  interactive: true,
 };
 export const PRODUCT_SIZE = 2.2;
 export const SWAP_SECONDS = 1.2;

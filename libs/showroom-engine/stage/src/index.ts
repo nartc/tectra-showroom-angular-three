@@ -1,4 +1,4 @@
-export * from './lib/classes/showroom-stage.class';
+export type { SnapshotStudio } from './lib/classes/snapshot-studio.class';
 export * from './lib/data/backdrop-glsl.data';
 export * from './lib/data/stage-tuning.data';
 export * from './lib/functions/dimension-lines.function';
@@ -6,6 +6,7 @@ export * from './lib/functions/frame-distance.function';
 export * from './lib/functions/recolor-material.function';
 export * from './lib/functions/room.function';
 export * from './lib/functions/snap-hotspots.function';
+export * from './lib/functions/snapshot-studio.function';
 export * from './lib/functions/stage-model.function';
 export * from './lib/functions/swap-pose.function';
 export * from './lib/types/stage-internal.interface';

@@ -193,9 +193,10 @@ Values are in linear colour. To find limits for your texture, compare the satura
 ```
 apps/showroom                      the Angular app shell; public/ holds content/store.json, models/ and env/
 libs/showroom-engine/core          types, the recolour shader, look helpers
-libs/showroom-engine/stage         ShowroomStage: studio, podium, shadow, orbit camera, swaps, hotspots, snapshots
+libs/showroom-engine/stage         the stage's three.js parts (staging, recolouring, swaps, room) and SnapshotStudio
 libs/showroom-engine/scene         SceneHost: renderer, frame loop, models, HDRI light and rooms
 libs/showroom-engine/planner       PlannerScene: the room you furnish
+libs/showroom-pages/shared/stage   the 3D stage in Angular Three: shw-stage-scene and its parts
 libs/showroom-pages/shared/...     app core (theme from the brand), store + cart + stage services, header, footer, product card
 libs/showroom-pages/features/...   home, shop, product, cart and checkout, links, room planner
 libs/showroom-pages/shell          layout and routes

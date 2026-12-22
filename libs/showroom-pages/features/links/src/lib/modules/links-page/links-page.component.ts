@@ -1,9 +1,8 @@
 import { DOCUMENT } from '@angular/common';
 import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { DEFAULT_STAGE } from '@showroom-engine/core';
 import { STAGE_CAMERA, STAGE_DPR, STAGE_GL, StageSceneComponent } from '@showroom-pages/shared/stage';
-import { defaultChoices, LinkItem, Product, productLook, realMeters, StageService, StoreService } from '@showroom-pages/shared/store';
+import { defaultChoices, LinkItem, Product, productLook, productStage, StageService, StoreService } from '@showroom-pages/shared/store';
 import { ProductCardComponent } from '@showroom-pages/shared/ui';
 import { TxIcon } from '@tectra-ng/icons';
 import { NgtCanvas } from 'angular-three/dom';
@@ -26,14 +25,7 @@ export class LinksPageComponent {
   protected brand = computed(() => this.storeService.config()?.brand);
   protected featured = computed<Product[]>(() => (this.links()?.featured ?? []).flatMap((id) => this.storeService.product(id) ?? []));
   protected product = computed<Product | undefined>(() => this.featured()[0]);
-  protected backdrop = computed(
-    () => this.product()?.stage?.backdrop ?? this.storeService.config()?.brand.backdrop ?? DEFAULT_STAGE.backdrop,
-  );
-  protected podium = computed(() => this.product()?.stage?.podium ?? this.storeService.config()?.brand.podium ?? DEFAULT_STAGE.podium);
-  protected meters = computed(() => {
-    const product = this.product();
-    return product ? realMeters(product) : 1;
-  });
+  protected stage = computed(() => productStage(this.product(), this.brand()));
   protected look = computed(() => {
     const product = this.product();
     return product ? productLook(product, defaultChoices(product)) : {};

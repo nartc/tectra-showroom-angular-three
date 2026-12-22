@@ -5,12 +5,12 @@
         *canvasContent
         [model]="product.model"
         [look]="look()"
-        [backdrop]="backdrop()"
-        [podium]="podium()"
+        [backdrop]="stage().backdrop"
+        [podium]="stage().podium"
         [zoomable]="false"
         [framing]="framing()"
         [mode]="stageService.mode()"
-        [meters]="meters()"
+        [meters]="stage().meters"
         (shown)="loaded.set(true)"
       />
     </ngt-canvas>

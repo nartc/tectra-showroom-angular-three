@@ -8,6 +8,7 @@ export const SHOWROOM_ROUTES: Routes = [
     children: [
       {
         path: '',
+        pathMatch: 'full',
         loadChildren: () => import('@showroom-pages/home').then((m) => m.HOME_ROUTES),
         title: 'Halden — Objects for slow living',
       },
