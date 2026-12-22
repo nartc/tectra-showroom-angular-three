@@ -17,6 +17,7 @@ import { CENTRED_FRAMING } from '../../data/stage.data';
 import { roomAssets } from '../../functions/room-assets.function';
 import { OnStage } from '../../types/stage.interface';
 import { StageCameraComponent } from '../stage-camera/stage-camera.component';
+import { StageEffectsComponent } from '../stage-effects/stage-effects.component';
 import { StageHotspotsComponent } from '../stage-hotspots/stage-hotspots.component';
 import { StageProductComponent } from '../stage-product/stage-product.component';
 import { StageRoomComponent } from '../stage-room/stage-room.component';
@@ -30,6 +31,7 @@ extend({ Group });
   selector: 'shw-stage-scene',
   imports: [
     StageCameraComponent,
+    StageEffectsComponent,
     StageHotspotsComponent,
     StageProductComponent,
     StageRoomComponent,
